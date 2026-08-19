@@ -1,0 +1,32 @@
+author: jinc
+created_at: '2026-08-19T00:00:00+08:00'
+description:
+  en_US: Execute python-pptx code to modify PPTX files inside Dify workflows.
+  zh_Hans: 在 Dify workflow 中用 Python 代码（python-pptx）操作 PPTX 文件，支持改文字、增删幻灯片、移动缩放形状、插图、插表格、加页码等常用功能。
+icon: icon_small.png
+label:
+  en_US: PPTX Python Tool
+  zh_Hans: PPT Python 操作工具
+meta:
+  arch:
+  - amd64
+  - arm64
+  runner:
+    entrypoint: main
+    language: python
+    version: '3.12'
+  version: 0.0.1
+name: pptx_python_tool
+plugins:
+  tools:
+  - provider/pptx_python.yaml
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+    storage:
+      enabled: true
+      size: 1048576
+type: plugin
+version: 0.1.0

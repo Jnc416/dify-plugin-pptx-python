@@ -1,0 +1,70 @@
+identity:
+  author: jinc
+  name: run_pptx
+  label:
+    en_US: Run PPTX Python Code
+    zh_Hans: 执行 PPT Python 代码
+description:
+  human:
+    en_US: Execute python-pptx code against a .pptx file and return the modified file.
+    zh_Hans: 对 .pptx 文件执行 python-pptx 代码，返回修改后的文件。
+  llm: |-
+    A tool that runs user-provided Python code (python-pptx) on a .pptx file and
+    returns the modified file. Use it when the user wants to programmatically modify
+    a PowerPoint file: change text/fonts, add/delete slides, move/resize shapes,
+    insert pictures/tables, add page numbers, etc.
+extra:
+  python:
+    source: tools/run_pptx.py
+parameters:
+- name: python_code
+  type: string
+  required: true
+  label:
+    en_US: Python Code
+    zh_Hans: Python 代码
+  human_description:
+    en_US: Python code that modifies the `prs` (pptx.Presentation) object. Saving is automatic.
+    zh_Hans: 使用 python-pptx 的 Python 代码，直接操作 `prs`（Presentation 对象），无需手动保存。
+  llm_description: |-
+    Python code executed by the tool to modify the PPTX file.
+
+    Available variables in the code:
+    - `prs`: the pptx Presentation object of the uploaded file
+    - `pptx`: the python-pptx module (use `pptx.util.Pt` etc.)
+    - `slide_width`, `slide_height`: slide dimensions in EMU
+
+    Rules:
+    - Operate on `prs` directly. Do NOT call prs.save() (done automatically).
+    - Do NOT open the file again (e.g. `Presentation(path)`).
+
+    Common python-pptx operations:
+    - Access slides: `prs.slides[0]`, `len(prs.slides)`
+    - Add slide: `prs.slides.add_slide(prs.slide_layouts[5])`
+    - Delete slide (index i): `rId = prs.slides._sldIdLst[i].rId; prs.part.drop_rel(rId); del prs.slides._sldIdLst[i]`
+    - Iterate shapes: `for shape in slide.shapes`
+    - Read/change text: `shape.text_frame.text = "new"`, iterate paragraphs/runs for per-run style
+    - Set font: `run.font.size = Pt(24)`, `run.font.bold = True`, `run.font.color.rgb = RGBColor(255,0,0)`
+    - Move/resize shape: `shape.left = Inches(1); shape.top = Inches(1); shape.width = Inches(4); shape.height = Inches(2)`
+    - Add textbox: `slide.shapes.add_textbox(Inches(1), Inches(1), Inches(4), Inches(2)).text_frame.text = "..."` (use `text_frame.word_wrap = True`)
+    - Add picture: `slide.shapes.add_picture("image.png", Inches(1), Inches(1), width=Inches(3))` (image must be saved under /tmp first)
+    - Add table: `shape = slide.shapes.add_table(rows, cols, left, top, width, height).table; shape.cell(0,0).text = "..." ; shape.columns[0].width = Inches(2)`
+    - Change slide background: `slide.background.fill.solid(); slide.background.fill.fore_color.rgb = RGBColor(...)`
+    - Page number footer: iterate slides, add a small textbox with `str(i+1)` at bottom-right
+    - Duplicate slide: build slides from a template slide via `prs.slides.add_slide(layout)` then copy shapes
+
+    Units: use `from pptx.util import Inches, Pt, Emu, Cm; from pptx.dml.color import RGBColor`.
+
+    Wrap the whole logic in try/except to provide a friendly Chinese error message on failure.
+  form: llm
+- name: ppt_file
+  type: file
+  required: true
+  label:
+    en_US: PPTX File
+    zh_Hans: PPT 文件
+  human_description:
+    en_US: The .pptx file to modify.
+    zh_Hans: 需要修改的 .pptx 文件。
+  llm_description: The uploaded PPTX file to be modified by the code.
+  form: llm

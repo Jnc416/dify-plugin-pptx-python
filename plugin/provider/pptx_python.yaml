@@ -1,0 +1,15 @@
+identity:
+  author: jinc
+  name: pptx_python
+  label:
+    en_US: PPTX Python
+    zh_Hans: PPT Python 操作
+  description:
+    en_US: Execute python-pptx code to modify PPTX files.
+    zh_Hans: 用 Python 代码（python-pptx）操作 PPTX 文件。
+  icon: icon_small.png
+tools:
+- tools/run_pptx.yaml
+extra:
+  python:
+    source: provider/pptx_python.py
